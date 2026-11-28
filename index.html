@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matt Carvin · Platform Engineer</title>
+  <meta name="description" content="Matt Carvin, Platform Engineer. CI/CD, observability and open-source Salesforce DevOps tooling in TypeScript and Rust.">
+  <meta property="og:title" content="Matt Carvin · Platform Engineer">
+  <meta property="og:description" content="CI/CD, observability and open-source Salesforce DevOps tooling in TypeScript and Rust.">
+  <meta property="og:url" content="https://mcarvin8.github.io/">
+  <meta property="og:type" content="profile">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="wrap hero">
+    <p class="kicker">~/mcarvin8 $ whoami</p>
+    <h1>Matt Carvin</h1>
+    <p class="role">Platform Engineer</p>
+    <p class="tagline">I build CI/CD systems, observability platforms and developer tools. On the side I maintain open-source Salesforce DevOps tooling in TypeScript and Rust that makes deployments smaller, faster and easier to review.</p>
+    <nav class="links" aria-label="Profiles">
+      <a href="https://github.com/mcarvin8">GitHub</a>
+      <a href="https://www.linkedin.com/in/matthew-carvin">LinkedIn</a>
+      <a href="https://www.npmjs.com/~mcarvin">npm</a>
+      <a href="https://crates.io/users/mcarvin8">crates.io</a>
+      <a href="https://pypi.org/user/mcarvin8/">PyPI</a>
+      <a href="https://hub.docker.com/u/mcarvin8">Docker Hub</a>
+    </nav>
+    <dl class="stats" id="stats" hidden></dl>
+  </header>
+
+  <main class="wrap">
+    <section id="projects">
+      <h2>Featured projects</h2>
+      <div class="grid two" id="featured">
+        <p class="muted">Loading projects… or see them on <a href="https://github.com/mcarvin8">GitHub</a>.</p>
+      </div>
+      <h3>More projects</h3>
+      <div class="grid small" id="more"></div>
+    </section>
+
+    <section id="oss">
+      <h2>Upstream contributions</h2>
+      <div class="grid small" id="contributions"></div>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+
+      <article class="job">
+        <header>
+          <h3>Software Engineer · Scientific Research Corporation</h3>
+          <p class="meta">May 2026 – Present · Remote</p>
+        </header>
+        <ul>
+          <li>Design and automate Salesforce release and validation workflows for U.S. government programs, including the Air Force Recruiting Information Support System (AFRISS) and the Joint Tactical Networking Center (JTNC).</li>
+          <li>Replaced JTNC's mix of manual changes and change sets with source-driven CI/CD in Bitbucket and Bamboo, giving repeatable deployments across development, QA and production.</li>
+        </ul>
+      </article>
+
+      <article class="job">
+        <header>
+          <h3>Enterprise Platform Engineer · Avalara</h3>
+          <p class="meta">Nov 2022 – May 2026 · Remote</p>
+        </header>
+        <ul>
+          <li>Designed and deployed the observability platform for Salesforce and internal cloud services on Prometheus, Grafana and Alertmanager, including custom Salesforce org health exporters later open-sourced as <a href="https://github.com/mcarvin8/sfmon">sfmon</a>. Provisioned on AWS ECS with Terraform, then migrated to Kubernetes.</li>
+          <li>Standardized GitLab CI/CD for a Salesforce org shared by five development teams and a Boomi integration team, supporting 50+ production deployments a month.</li>
+          <li>Wrote TypeScript CLI tools that unified Salesforce metadata workflows across those teams, reducing deployment failures.</li>
+          <li>Automated release notes and code-change summaries with OpenAI APIs.</li>
+        </ul>
+      </article>
+
+      <article class="job">
+        <header>
+          <h3>Electrical Engineer · Naval Surface Warfare Center Philadelphia Division</h3>
+          <p class="meta">Jun 2018 – Nov 2022 · Philadelphia, PA</p>
+        </header>
+        <ul>
+          <li>Developed mission-critical software for the Steering Control System and Voyage Management System across all DDG-51 destroyer hulls.</li>
+          <li>Built GitLab CI/CD pipelines with PowerShell and Python that packaged and deployed Windows system images for steering and navigation consoles under strict configuration control.</li>
+          <li>Designed dependency management frameworks to track compatibility across interconnected software components and platforms.</li>
+          <li>Led technical reviews and release-readiness checks with hardware, software, systems and test teams.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <dl class="skills">
+        <dt>Cloud &amp; infrastructure</dt><dd>AWS (ECS, ECR, S3, Bedrock), Kubernetes, Docker, Terraform</dd>
+        <dt>Observability</dt><dd>Prometheus, Grafana, Alertmanager, custom Prometheus exporters</dd>
+        <dt>Languages</dt><dd>TypeScript, JavaScript, Python, Rust, Bash, PowerShell</dd>
+        <dt>CI/CD &amp; release</dt><dd>GitLab CI/CD, GitHub Actions, Bitbucket/Bamboo, Release Please, semantic versioning, npm &amp; crates.io publishing</dd>
+        <dt>Quality</dt><dd>Vitest, mutation testing, benchmarking, Biome, SonarQube</dd>
+        <dt>Data &amp; platforms</dt><dd>Snowflake, Salesforce, Boomi, REST APIs</dd>
+        <dt>AI</dt><dd>OpenAI, Anthropic and AWS Bedrock APIs, coding agent skills, MCP servers</dd>
+      </dl>
+    </section>
+
+    <section id="background">
+      <h2>Education &amp; certifications</h2>
+      <ul class="plain">
+        <li><strong>B.S. Electrical and Computer Engineering</strong>, Rowan University, 2018</li>
+        <li><strong>CompTIA Security+</strong>, 2026</li>
+        <li><strong>Active Secret clearance</strong></li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <h2>Get in touch</h2>
+      <p>Found a bug or have an idea for one of my tools? Open an issue on that repo. For anything else, message me on <a href="https://www.linkedin.com/in/matthew-carvin">LinkedIn</a> or <a href="https://github.com/mcarvin8/mcarvin8/issues">open an issue on my profile repo</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap muted">
+    <p>Project data syncs from <a href="https://github.com/mcarvin8/mcarvin8">mcarvin8/mcarvin8</a> <span id="updated"></span></p>
+  </footer>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
