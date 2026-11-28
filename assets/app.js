@@ -72,6 +72,8 @@ function renderStats(state) {
   const stats = document.getElementById('stats');
   stats.replaceChildren(...items.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
   stats.hidden = false;
+  const hl = document.getElementById('hl-downloads');
+  if (hl) hl.textContent = fmt(npmMonth + cratesMonth);
 }
 
 async function main() {
