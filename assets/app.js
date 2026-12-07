@@ -134,6 +134,85 @@ async function main() {
   if (when) document.getElementById('updated').textContent = `· updated ${new Date(when).toLocaleDateString()}`;
 }
 
+// ---- Page chrome: theme toggle, nav state, scroll reveal ----
+function initTheme() {
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-toggle');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    meta?.setAttribute('content', theme === 'dark' ? '#0b0e13' : '#f7f9fb');
+    btn?.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  };
+  apply(root.dataset.theme === 'light' ? 'light' : 'dark');
+  btn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    apply(next);
+  });
+}
+
+function initNav() {
+  const nav = document.querySelector('.topnav');
+  const onScroll = () => nav?.classList.toggle('scrolled', window.scrollY > 12);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  if (!('IntersectionObserver' in window)) return;
+  const links = new Map([...document.querySelectorAll('.navlinks a')].map((a) => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        for (const a of links.values()) a.classList.remove('active');
+        links.get(e.target.id)?.classList.add('active');
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  for (const s of document.querySelectorAll('main section[id]')) spy.observe(s);
+  document.getElementById('top') && spy.observe(document.getElementById('top'));
+}
+
+const REVEAL = '.hero-copy > *, .term, .headline > div, .eyebrow, .sec-h, .lede, .case, .stats, .grid, .timeline li, .skills, .creds, .contact .cta';
+
+function initReveal() {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const node = e.target;
+        node.classList.add('in');
+        io.unobserve(node);
+        // Drop the reveal classes once done so hover transitions are not delayed.
+        node.addEventListener(
+          'transitionend',
+          () => {
+            node.classList.remove('reveal', 'in');
+            node.style.removeProperty('--i');
+          },
+          { once: true },
+        );
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+  );
+  for (const node of document.querySelectorAll(REVEAL)) {
+    const siblings = [...node.parentElement.children].filter((c) => c.matches(REVEAL));
+    node.style.setProperty('--i', String(Math.min(siblings.indexOf(node), 6)));
+    node.classList.add('reveal');
+    io.observe(node);
+  }
+}
+
+initTheme();
+initNav();
+initReveal();
+
 main().catch((err) => {
   console.error(err);
   document.getElementById('featured').replaceChildren(

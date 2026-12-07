@@ -2,15 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Matt Carvin · Platform Engineer</title>
   <meta name="description" content="Matt Carvin, Platform Engineer. Led Salesforce and Boomi production releases at Avalara, cutting deploy time from 50 to 20 minutes and raising success rates from 50% to 98%. Open-source Salesforce DevOps tooling in TypeScript and Rust.">
-  <meta name="theme-color" content="#0d1117">
+  <meta name="theme-color" content="#0b0e13">
   <meta property="og:title" content="Matt Carvin · Platform Engineer">
   <meta property="og:description" content="Salesforce release engineering, CI/CD, observability and open-source DevOps tooling.">
   <meta property="og:url" content="https://mcarvin8.github.io/">
   <meta property="og:type" content="profile">
+  <script>
+    (function () {
+      var r = document.documentElement, t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      r.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    })();
+  </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -19,153 +29,195 @@
   <nav class="topnav" aria-label="Sections">
     <div class="wrap topnav-inner">
       <a class="logo" href="#top"><span class="prompt">&gt;</span> mcarvin8</a>
-      <div class="navlinks">
-        <a href="#impact"><span>01</span>Impact</a>
-        <a href="#open-source"><span>02</span>Open source</a>
-        <a href="#experience"><span>03</span>Experience</a>
-        <a href="#skills"><span>04</span>Skills</a>
-        <a href="#contact"><span>05</span>Contact</a>
+      <div class="navset">
+        <div class="navlinks">
+          <a href="#impact"><span>01</span>Impact</a>
+          <a href="#open-source"><span>02</span>Open source</a>
+          <a href="#experience"><span>03</span>Experience</a>
+          <a href="#skills"><span>04</span>Skills</a>
+          <a href="#contact"><span>05</span>Contact</a>
+        </div>
+        <button class="themebtn" id="theme-toggle" type="button" aria-label="Toggle color theme">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
       </div>
     </div>
   </nav>
 
-  <header class="wrap hero" id="top">
-    <p class="kicker">~/mcarvin8 $ whoami</p>
-    <h1>Matt Carvin</h1>
-    <p class="role">Platform Engineer · Salesforce release engineering, CI/CD &amp; observability</p>
-    <p class="tagline">For almost four years I led every major Salesforce and Boomi production release at Avalara, and made them faster and far more reliable. I turn what I build at work into open-source tools that Salesforce teams download tens of thousands of times a month.</p>
-    <div class="cta">
-      <a class="btn primary" href="#impact">See the impact</a>
-      <a class="btn" href="#contact">Get in touch</a>
-    </div>
+  <header class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="status"><span class="dot"></span>~/mcarvin8 $ whoami</p>
+          <h1>Matt <span class="grad">Carvin</span></h1>
+          <p class="role">Platform Engineer · Salesforce release engineering, CI/CD &amp; observability</p>
+          <p class="tagline">For almost four years I led every major Salesforce and Boomi production release at Avalara, and made them faster and far more reliable. I turn what I build at work into open-source tools that Salesforce teams download tens of thousands of times a month.</p>
+          <div class="cta">
+            <a class="btn primary" href="#impact">See the impact <span aria-hidden="true">→</span></a>
+            <a class="btn" href="#contact">Get in touch</a>
+          </div>
+        </div>
 
-    <dl class="headline">
-      <div><dt>Prod deploy time</dt><dd>50 → 20<small> min</small></dd></div>
-      <div><dt>Deploy success rate</dt><dd>50 → 98<small>%</small></dd></div>
-      <div><dt>Years in engineering</dt><dd>8+</dd></div>
-      <div><dt>Monthly OSS downloads</dt><dd id="hl-downloads">30k+</dd></div>
-    </dl>
+        <div class="term" aria-label="Release summary: deploy time 50 to 20 minutes, success rate 50 to 98 percent">
+          <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>release.sh</span></div>
+          <div class="term-body" aria-hidden="true">
+            <span class="line" style="--i:0"><span class="p">$</span> release --org production</span>
+            <span class="line c" style="--i:1">  validating 5 Salesforce teams + Boomi</span>
+            <span class="line" style="--i:2">  deploy time    <span class="n">50m → 20m</span></span>
+            <span class="line" style="--i:3">  success rate   <span class="n">50% → 98%</span></span>
+            <span class="line" style="--i:4">  cadence        <span class="n">50+ deploys/mo</span></span>
+            <span class="line ok" style="--i:5">✓ shipped</span>
+            <span class="line" style="--i:6"><span class="p">$</span> <span class="cursor"></span></span>
+          </div>
+        </div>
+      </div>
+
+      <dl class="headline">
+        <div><dt>Prod deploy time</dt><dd>50 → 20<small> min</small></dd></div>
+        <div><dt>Deploy success rate</dt><dd>50 → 98<small>%</small></dd></div>
+        <div><dt>Years in engineering</dt><dd>8+</dd></div>
+        <div><dt>Monthly OSS downloads</dt><dd id="hl-downloads">30k+</dd></div>
+      </dl>
+    </div>
   </header>
 
-  <main id="main" class="wrap">
+  <main id="main">
     <section id="impact">
-      <h2><span class="num">01</span>Impact</h2>
-      <p class="lede">Numbers that matter, and how I got them.</p>
+      <div class="wrap">
+        <p class="eyebrow"><b></b>01 — Impact</p>
+        <h2 class="sec-h">Numbers that matter, and how I got them.</h2>
 
-      <div class="cases">
-        <article class="case featured-case">
-          <p class="tag">Avalara · 2022–2026</p>
-          <h3>Owned production releases for Salesforce and Boomi</h3>
-          <div class="metrics">
-            <div><strong>60%</strong><span>faster deploys<br>(50 → 20 min)</span></div>
-            <div><strong>98%</strong><span>success rate,<br>up from 50%</span></div>
-            <div><strong>50+</strong><span>production<br>deploys a month</span></div>
-          </div>
-          <p>Led every major production deployment for almost four years across five Salesforce teams (Quote-to-Cash, PS-Enterprise, CRM Communities, CRM Service and CRM Sales) and the Boomi integration team, all shipping to one shared org.</p>
-          <ul>
-            <li>Standardized the GitLab CI/CD pipelines for all six teams.</li>
-            <li>Wrote TypeScript CLI tools that unified Salesforce metadata workflows across the teams and cut deployment failures.</li>
-            <li>Automated release notes and code-change summaries with OpenAI APIs.</li>
-          </ul>
-          <p class="stack">GitLab CI · Salesforce CLI · TypeScript · Boomi · OpenAI</p>
-        </article>
+        <div class="cases">
+          <article class="case featured-case">
+            <p class="tag">Avalara · 2022–2026</p>
+            <h3>Owned production releases for Salesforce and Boomi</h3>
+            <div class="metrics">
+              <div><strong>60%</strong><span>faster deploys<br>(50 → 20 min)</span></div>
+              <div><strong>98%</strong><span>success rate,<br>up from 50%</span></div>
+              <div><strong>50+</strong><span>production<br>deploys a month</span></div>
+            </div>
+            <p>Led every major production deployment for almost four years across five Salesforce teams (Quote-to-Cash, PS-Enterprise, CRM Communities, CRM Service and CRM Sales) and the Boomi integration team, all shipping to one shared org.</p>
+            <ul>
+              <li>Standardized the GitLab CI/CD pipelines for all six teams.</li>
+              <li>Wrote TypeScript CLI tools that unified Salesforce metadata workflows across the teams and cut deployment failures.</li>
+              <li>Automated release notes and code-change summaries with OpenAI APIs.</li>
+            </ul>
+            <p class="stack">GitLab CI · Salesforce CLI · TypeScript · Boomi · OpenAI</p>
+          </article>
 
-        <article class="case">
-          <p class="tag">Avalara · Observability</p>
-          <h3>Built the Salesforce monitoring platform</h3>
-          <div class="flow" aria-label="Salesforce to Python exporter to Prometheus to Grafana and Alertmanager">
-            <span>Salesforce</span><i>→</i><span>Python exporter</span><i>→</i><span>Prometheus</span><i>→</i><span>Grafana / Alertmanager</span>
-          </div>
-          <p>Designed and shipped Prometheus, Grafana and Alertmanager monitoring for Salesforce and internal cloud services, with custom org health exporters. I provisioned it on AWS ECS with Terraform, then moved it to Kubernetes, and later open-sourced the exporter as <a href="https://github.com/mcarvin8/sfmon">sfmon</a>.</p>
-          <p class="stack">Prometheus · Grafana · Terraform · AWS ECS · Kubernetes</p>
-        </article>
+          <article class="case">
+            <p class="tag">Avalara · Observability</p>
+            <h3>Built the Salesforce monitoring platform</h3>
+            <div class="flow" aria-label="Salesforce to Python exporter to Prometheus to Grafana and Alertmanager">
+              <span>Salesforce</span><i>→</i><span>Python exporter</span><i>→</i><span>Prometheus</span><i>→</i><span>Grafana / Alertmanager</span>
+            </div>
+            <p>Designed and shipped Prometheus, Grafana and Alertmanager monitoring for Salesforce and internal cloud services, with custom org health exporters. I provisioned it on AWS ECS with Terraform, then moved it to Kubernetes, and later open-sourced the exporter as <a href="https://github.com/mcarvin8/sfmon">sfmon</a>.</p>
+            <p class="stack">Prometheus · Grafana · Terraform · AWS ECS · Kubernetes</p>
+          </article>
 
-        <article class="case">
-          <p class="tag">SRC · 2026–present</p>
-          <h3>From change sets to CI/CD for defense programs</h3>
-          <p>Replaced manual changes and change sets on the Joint Tactical Networking Center program with source-driven CI/CD in Bitbucket and Bamboo, giving repeatable deployments across dev, QA and production.</p>
-          <p class="stack">Bitbucket · Bamboo · Salesforce CLI · GovCloud</p>
-        </article>
+          <article class="case">
+            <p class="tag">SRC · 2026–present</p>
+            <h3>From change sets to CI/CD for defense programs</h3>
+            <p>Replaced manual changes and change sets on the Joint Tactical Networking Center program with source-driven CI/CD in Bitbucket and Bamboo, giving repeatable deployments across dev, QA and production.</p>
+            <p class="stack">Bitbucket · Bamboo · Salesforce CLI · GovCloud</p>
+          </article>
 
-        <article class="case">
-          <p class="tag">NSWC Philadelphia · 2018–2022</p>
-          <h3>Mission-critical software for every DDG-51 destroyer</h3>
-          <p>Developed Steering Control System and Voyage Management System software images and configuration utilities across all DDG-51 hulls. I built GitLab pipelines in PowerShell and Python that packaged and deployed console system images under strict configuration control.</p>
-          <p class="stack">GitLab CI · PowerShell · Python · Windows imaging</p>
-        </article>
+          <article class="case">
+            <p class="tag">NSWC Philadelphia · 2018–2022</p>
+            <h3>Mission-critical software for every DDG-51 destroyer</h3>
+            <p>Developed Steering Control System and Voyage Management System software images and configuration utilities across all DDG-51 hulls. I built GitLab pipelines in PowerShell and Python that packaged and deployed console system images under strict configuration control.</p>
+            <p class="stack">GitLab CI · PowerShell · Python · Windows imaging</p>
+          </article>
+        </div>
       </div>
     </section>
 
     <section id="open-source">
-      <h2><span class="num">02</span>Open source</h2>
-      <p class="lede">Tools for Salesforce DevOps teams, published to npm, crates.io, PyPI and Docker Hub. Live numbers.</p>
-      <dl class="stats" id="stats" hidden></dl>
+      <div class="wrap">
+        <p class="eyebrow"><b></b>02 — Open source</p>
+        <h2 class="sec-h">Tools Salesforce teams use every month.</h2>
+        <p class="lede">Published to npm, crates.io, PyPI and Docker Hub. Live numbers.</p>
+        <dl class="stats" id="stats" hidden></dl>
 
-      <h3>Featured</h3>
-      <div class="grid two" id="featured">
-        <p class="muted">Loading projects… or see them on <a href="https://github.com/mcarvin8">GitHub</a>.</p>
+        <h3>Featured</h3>
+        <div class="grid two" id="featured">
+          <p class="muted">Loading projects… or see them on <a href="https://github.com/mcarvin8">GitHub</a>.</p>
+        </div>
+        <h3>More projects</h3>
+        <div class="grid small" id="more"></div>
+        <h3>Upstream contributions</h3>
+        <div class="grid small" id="contributions"></div>
       </div>
-      <h3>More projects</h3>
-      <div class="grid small" id="more"></div>
-      <h3>Upstream contributions</h3>
-      <div class="grid small" id="contributions"></div>
     </section>
 
     <section id="experience">
-      <h2><span class="num">03</span>Experience</h2>
-      <ol class="timeline">
-        <li>
-          <p class="meta">May 2026 – Present · Remote</p>
-          <h3>Software Engineer · Scientific Research Corporation</h3>
-          <p>Salesforce release and validation automation for U.S. government programs (AFRISS, JTNC).</p>
-        </li>
-        <li>
-          <p class="meta">Nov 2022 – May 2026 · Remote</p>
-          <h3>Enterprise Platform Engineer · Avalara</h3>
-          <p>Release lead for Salesforce and Boomi. Owned CI/CD for six teams on one shared org, plus the observability platform.</p>
-        </li>
-        <li>
-          <p class="meta">Jun 2018 – Nov 2022 · Philadelphia, PA</p>
-          <h3>Electrical Engineer · Naval Surface Warfare Center Philadelphia Division</h3>
-          <p>Steering and navigation software image development and deployment for DDG-51 destroyers.</p>
-        </li>
-      </ol>
+      <div class="wrap">
+        <p class="eyebrow"><b></b>03 — Experience</p>
+        <h2 class="sec-h">Where I've shipped.</h2>
+        <ol class="timeline">
+          <li>
+            <p class="meta">May 2026 – Present · Remote</p>
+            <h3>Software Engineer · Scientific Research Corporation</h3>
+            <p>Salesforce release and validation automation for U.S. government programs (AFRISS, JTNC).</p>
+          </li>
+          <li>
+            <p class="meta">Nov 2022 – May 2026 · Remote</p>
+            <h3>Enterprise Platform Engineer · Avalara</h3>
+            <p>Release lead for Salesforce and Boomi. Owned CI/CD for six teams on one shared org, plus the observability platform.</p>
+          </li>
+          <li>
+            <p class="meta">Jun 2018 – Nov 2022 · Philadelphia, PA</p>
+            <h3>Electrical Engineer · Naval Surface Warfare Center Philadelphia Division</h3>
+            <p>Steering and navigation software image development and deployment for DDG-51 destroyers.</p>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <section id="skills">
-      <h2><span class="num">04</span>Skills</h2>
-      <dl class="skills">
-        <dt>Release &amp; CI/CD</dt><dd>GitLab CI/CD, GitHub Actions, Bitbucket/Bamboo, Salesforce CLI, Release Please, semantic versioning, npm &amp; crates.io publishing</dd>
-        <dt>Cloud &amp; infrastructure</dt><dd>AWS (ECS, ECR, S3, Bedrock), Kubernetes, Docker, Terraform</dd>
-        <dt>Observability</dt><dd>Prometheus, Grafana, Alertmanager, custom Prometheus exporters</dd>
-        <dt>Languages</dt><dd>TypeScript, JavaScript, Python, Rust, Bash, PowerShell</dd>
-        <dt>Quality</dt><dd>Vitest, mutation testing, benchmarking, Biome, SonarQube</dd>
-        <dt>Platforms</dt><dd>Salesforce, Boomi, Snowflake, REST APIs</dd>
-        <dt>AI</dt><dd>OpenAI, Anthropic and AWS Bedrock APIs, coding agent skills, MCP servers</dd>
-      </dl>
-      <ul class="plain creds">
-        <li><strong>B.S. Electrical and Computer Engineering</strong> · Rowan University, 2018</li>
-        <li><strong>CompTIA Security+</strong> · 2026</li>
-        <li><strong>Active Secret clearance</strong></li>
-      </ul>
+      <div class="wrap">
+        <p class="eyebrow"><b></b>04 — Skills</p>
+        <h2 class="sec-h">What I work with.</h2>
+        <dl class="skills">
+          <dt>Release &amp; CI/CD</dt><dd>GitLab CI/CD, GitHub Actions, Bitbucket/Bamboo, Salesforce CLI, Release Please, semantic versioning, npm &amp; crates.io publishing</dd>
+          <dt>Cloud &amp; infrastructure</dt><dd>AWS (ECS, ECR, S3, Bedrock), Kubernetes, Docker, Terraform</dd>
+          <dt>Observability</dt><dd>Prometheus, Grafana, Alertmanager, custom Prometheus exporters</dd>
+          <dt>Languages</dt><dd>TypeScript, JavaScript, Python, Rust, Bash, PowerShell</dd>
+          <dt>Quality</dt><dd>Vitest, mutation testing, benchmarking, Biome, SonarQube</dd>
+          <dt>Platforms</dt><dd>Salesforce, Boomi, Snowflake, REST APIs</dd>
+          <dt>AI</dt><dd>OpenAI, Anthropic and AWS Bedrock APIs, coding agent skills, MCP servers</dd>
+        </dl>
+        <ul class="plain creds">
+          <li><strong>B.S. Electrical and Computer Engineering</strong> · Rowan University, 2018</li>
+          <li><strong>CompTIA Security+</strong> · 2026</li>
+          <li><strong>Active Secret clearance</strong></li>
+        </ul>
+      </div>
     </section>
 
     <section id="contact" class="contact">
-      <h2><span class="num">05</span>Let's ship something reliable.</h2>
-      <p>Found a bug or have an idea for one of my tools? Open an issue on that repo. For anything else, reach me on LinkedIn.</p>
-      <div class="cta">
-        <a class="btn primary" href="https://www.linkedin.com/in/matthew-carvin">LinkedIn ↗</a>
-        <a class="btn" href="https://github.com/mcarvin8">GitHub ↗</a>
-        <a class="btn" href="https://www.npmjs.com/~mcarvin">npm ↗</a>
-        <a class="btn" href="https://crates.io/users/mcarvin8">crates.io ↗</a>
-        <a class="btn" href="https://pypi.org/user/mcarvin8/">PyPI ↗</a>
-        <a class="btn" href="https://hub.docker.com/u/mcarvin8">Docker Hub ↗</a>
+      <div class="wrap">
+        <p class="eyebrow"><b></b>05 — Contact</p>
+        <h2 class="sec-h">Let's ship something <span class="grad">reliable.</span></h2>
+        <p class="lede">Found a bug or have an idea for one of my tools? Open an issue on that repo. For anything else, reach me on LinkedIn.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://www.linkedin.com/in/matthew-carvin">LinkedIn ↗</a>
+          <a class="btn" href="https://github.com/mcarvin8">GitHub ↗</a>
+          <a class="btn" href="https://www.npmjs.com/~mcarvin">npm ↗</a>
+          <a class="btn" href="https://crates.io/users/mcarvin8">crates.io ↗</a>
+          <a class="btn" href="https://pypi.org/user/mcarvin8/">PyPI ↗</a>
+          <a class="btn" href="https://hub.docker.com/u/mcarvin8">Docker Hub ↗</a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="wrap muted">
-    <p>Open-source numbers sync nightly from <a href="https://github.com/mcarvin8/mcarvin8">mcarvin8/mcarvin8</a><span id="updated"></span> · <a href="#top">Back to top ↑</a></p>
+  <footer>
+    <div class="wrap muted">
+      <p>Open-source numbers sync nightly from <a href="https://github.com/mcarvin8/mcarvin8">mcarvin8/mcarvin8</a><span id="updated"></span> · <a href="#top">Back to top ↑</a></p>
+    </div>
   </footer>
 
   <script src="assets/app.js" defer></script>
