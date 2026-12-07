@@ -21,15 +21,81 @@ const el = (tag, attrs = {}, ...kids) => {
 
 const byName = (list = []) => Object.fromEntries(list.map((x) => [x.name, x]));
 
-function card({ href, name, line, chips = [], facts = [] }) {
+const setText = (id, text) => {
+  const node = document.getElementById(id);
+  if (node) node.textContent = text;
+};
+
+// Small area chart for a series of weekly counts, scaled from zero so trends are not exaggerated.
+function sparkline(values, { width = 120, height = 28 } = {}) {
+  if (!values?.length || values.every((v) => !v)) return null;
+  const NS = 'http://www.w3.org/2000/svg';
+  const max = Math.max(...values);
+  const step = width / Math.max(values.length - 1, 1);
+  const pts = values.map((v, i) => [i * step, height - 2 - (v / max) * (height - 4)]);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('class', 'spark');
+  svg.setAttribute('aria-hidden', 'true');
+  const area = document.createElementNS(NS, 'path');
+  area.setAttribute('class', 'area');
+  area.setAttribute('d', `${line}L${width},${height}L0,${height}Z`);
+  const stroke = document.createElementNS(NS, 'path');
+  stroke.setAttribute('class', 'line');
+  stroke.setAttribute('d', line);
+  svg.append(area, stroke);
+  return svg;
+}
+
+// Weekly downloads summed across every npm package and crate a project publishes.
+function weeklyFor(entry, state) {
+  const npm = byName(state.npm);
+  const crates = byName(state.crates);
+  const series = [...(entry.npm ?? []).map((n) => npm[n]?.weekly), ...(entry.crates ?? []).map((n) => crates[n]?.weekly)].filter(
+    (s) => Array.isArray(s) && s.length,
+  );
+  if (!series.length) return null;
+  const len = Math.max(...series.map((s) => s.length));
+  return Array.from({ length: len }, (_, i) => series.reduce((a, s) => a + (s[i] ?? 0), 0));
+}
+
+function card({ href, name, line, chips = [], facts = [], badge, trend }) {
+  const spark = trend && sparkline(trend);
   return el(
     'a',
     { class: 'card', href },
-    el('span', { class: 'name' }, name),
+    badge && el('span', { class: 'badge' }, badge),
+    // Allow a line break after the owner in "owner/repo" names.
+    el('span', { class: 'name' }, name.split('/').flatMap((part, i) => (i ? ['/', el('wbr'), part] : [part]))),
     line && el('p', {}, line),
     chips.length > 0 && el('div', { class: 'chips' }, chips.map((c) => el('span', { class: 'chip' }, c))),
     facts.length > 0 && el('div', { class: 'facts' }, facts.map((f) => el('span', {}, f))),
+    spark && el('div', { class: 'trend', title: 'Weekly downloads, last 12 weeks' }, spark, el('span', {}, '12 wk')),
   );
+}
+
+function renderHeatmap(days = [], total = 0) {
+  const box = document.getElementById('activity');
+  const heat = document.getElementById('heat');
+  if (!box || !heat || days.length === 0) return;
+  // Levels by quartile of the non-zero days, like GitHub's own graph.
+  const counts = days.map((d) => d.count).filter((c) => c > 0).sort((a, b) => a - b);
+  const q = (p) => counts[Math.floor((counts.length - 1) * p)] ?? 0;
+  const cuts = [q(0.25), q(0.5), q(0.75)];
+  const level = (c) => (c <= 0 ? 0 : c <= cuts[0] ? 1 : c <= cuts[1] ? 2 : c <= cuts[2] ? 3 : 4);
+  const first = new Date(`${days[0].date}T00:00:00`);
+  const cells = Array.from({ length: first.getDay() }, () => el('i', { class: 'pad' }));
+  for (const d of days) {
+    cells.push(el('i', { class: `l${level(d.count)}`, title: `${d.count} contribution${d.count === 1 ? '' : 's'} on ${d.date}` }));
+  }
+  heat.replaceChildren(...cells);
+  heat.setAttribute('aria-label', `${total.toLocaleString()} GitHub contributions from ${days[0].date} to ${days.at(-1).date}`);
+  setText('contrib-total', total.toLocaleString());
+  box.hidden = false;
+  const scroller = heat.parentElement;
+  scroller.scrollLeft = scroller.scrollWidth;
 }
 
 function facts(entry, state) {
@@ -59,21 +125,35 @@ function facts(entry, state) {
   return out;
 }
 
+// Hero numbers and terminal card. The HTML holds recent values so the page reads fine before this runs.
 function renderStats(state) {
-  const npmMonth = (state.npm ?? []).reduce((a, p) => a + (p.month ?? 0), 0);
-  const cratesMonth = (state.crates ?? []).reduce((a, p) => a + (p.month ?? 0), 0);
-  const prs = (state.oss ?? []).reduce((a, o) => a + (o.prs ?? 0), 0);
-  const items = [
-    ['Monthly downloads', fmt(npmMonth + cratesMonth)],
-    ['GitHub stars', fmt(state.github?.stars ?? 0)],
-    ['Contributions (1 yr)', fmt(state.github?.total ?? 0)],
-    ['Upstream PRs merged', fmt(prs)],
-  ];
-  const stats = document.getElementById('stats');
-  stats.replaceChildren(...items.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
-  stats.hidden = false;
-  const hl = document.getElementById('hl-downloads');
-  if (hl) hl.textContent = fmt(npmMonth + cratesMonth);
+  const sum = (list = [], key = 'month') => list.reduce((a, p) => a + (p[key] ?? 0), 0);
+  const monthly = sum(state.npm) + sum(state.crates);
+  const packages = ['npm', 'crates', 'pypi', 'docker'].reduce((a, k) => a + (state[k]?.length ?? 0), 0);
+  const prs = sum(state.oss, 'prs');
+
+  setText('hl-downloads', fmt(monthly));
+  setText('hl-packages', String(packages));
+  setText('hl-prs', fmt(prs));
+  setText('hl-stars', fmt(state.github?.stars ?? 0));
+
+  const top = [...(state.npm ?? []), ...(state.crates ?? [])].sort((a, b) => (b.month ?? 0) - (a.month ?? 0))[0];
+  if (top) {
+    setText('t-pkg', top.name);
+    setText('t-ver', top.version ?? '');
+    setText('t-month', `${fmt(top.month ?? 0)} / month`);
+    const spark = sparkline(top.weekly, { width: 150, height: 22 });
+    if (spark) document.getElementById('t-spark')?.replaceChildren(spark);
+  }
+  setText('t-packages', String(packages));
+  setText('t-total', fmt(monthly));
+
+  const reach = sum((state.oss ?? []).map((o) => o.npm ?? {}));
+  if (reach) {
+    setText('reach-n', fmt(reach));
+    const p = document.getElementById('reach');
+    if (p) p.hidden = false;
+  }
 }
 
 async function main() {
@@ -88,6 +168,7 @@ async function main() {
   const meta = state.github?.repoMeta ?? {};
 
   renderStats(state);
+  renderHeatmap(state.github?.days, state.github?.total ?? 0);
 
   document.getElementById('featured').replaceChildren(
     ...profile.featured.map((p) =>
@@ -97,6 +178,7 @@ async function main() {
         line: p.line,
         chips: (p.chips ?? []).map(([label]) => label),
         facts: facts(p, state),
+        trend: weeklyFor(p, state),
       }),
     ),
   );
@@ -109,6 +191,7 @@ async function main() {
         line: meta[p.repo]?.description,
         chips: meta[p.repo]?.language ? [meta[p.repo].language] : [],
         facts: facts(p, state),
+        trend: weeklyFor(p, state),
       }),
     ),
   );
@@ -120,14 +203,26 @@ async function main() {
       return card({
         href: `https://github.com/${c.repo}/pulls?q=is%3Apr+author%3Amcarvin8+is%3Amerged`,
         name: c.repo,
+        badge: 'contributor',
         line: o.description,
         facts: [
           o.prs && `${o.prs} ${o.prs === 1 ? 'PR' : 'PRs'} merged`,
           o.stars && `★ ${fmt(o.stars)}`,
           o.npm?.month && `${fmt(o.npm.month)}/mo downloads`,
         ].filter(Boolean),
+        trend: o.npm?.weekly,
       });
     }),
+  );
+
+  addPaletteItems(
+    [...profile.featured, ...profile.more].map((p) => ({
+      group: 'Projects',
+      label: p.repo,
+      hint: meta[p.repo]?.language ?? '',
+      keywords: `${p.line ?? ''} ${meta[p.repo]?.description ?? ''}`,
+      run: () => openUrl(`${GH}/${p.repo}`),
+    })),
   );
 
   const when = state.fetched?.github;
@@ -176,7 +271,7 @@ function initNav() {
   document.getElementById('top') && spy.observe(document.getElementById('top'));
 }
 
-const REVEAL = '.hero-copy > *, .term, .headline > div, .eyebrow, .sec-h, .lede, .case, .stats, .grid, .timeline li, .skills, .creds, .contact .cta';
+const REVEAL = '.hero-copy > *, .term, .headline > div, .eyebrow, .sec-h, .lede, .case, .grid, .timeline li, .skills, .creds, .contact .cta';
 
 function initReveal() {
   if (!('IntersectionObserver' in window)) return;
@@ -209,9 +304,171 @@ function initReveal() {
   }
 }
 
+// ---- Command palette (Ctrl/Cmd+K or /) ----
+const pal = { items: [], shown: [], active: 0 };
+const openUrl = (href) => window.open(href, '_blank', 'noopener');
+
+function scrollToId(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  history.replaceState(null, '', id === 'top' ? location.pathname : `#${id}`);
+}
+
+function basePaletteItems() {
+  const sections = [...document.querySelectorAll('.navlinks a')].map((a) => ({
+    group: 'Sections',
+    label: a.lastChild.textContent.trim(),
+    hint: a.querySelector('span')?.textContent ?? '',
+    run: () => scrollToId(a.hash.slice(1)),
+  }));
+  const actions = [
+    { group: 'Actions', label: 'Toggle light / dark theme', hint: '', keywords: 'mode color', run: () => document.getElementById('theme-toggle')?.click() },
+    { group: 'Actions', label: 'Back to top', hint: '', run: () => scrollToId('top') },
+  ];
+  const links = [...document.querySelectorAll('#contact .cta a')].map((a) => ({
+    group: 'Links',
+    label: a.textContent.replace('↗', '').trim(),
+    hint: new URL(a.href).host,
+    run: () => openUrl(a.href),
+  }));
+  return [...sections, ...actions, ...links];
+}
+
+function addPaletteItems(items) {
+  pal.items.push(...items);
+  if (document.getElementById('palette')?.open) renderPalette();
+}
+
+function filterPalette(query) {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return pal.items.filter((it) => {
+    const hay = `${it.label} ${it.group} ${it.hint} ${it.keywords ?? ''}`.toLowerCase();
+    return terms.every((t) => hay.includes(t));
+  });
+}
+
+function renderPalette() {
+  const input = document.getElementById('pal-input');
+  const list = document.getElementById('pal-list');
+  pal.shown = filterPalette(input.value);
+  pal.active = Math.min(pal.active, Math.max(pal.shown.length - 1, 0));
+  const rows = [];
+  let group = null;
+  pal.shown.forEach((it, i) => {
+    if (it.group !== group) {
+      group = it.group;
+      rows.push(el('li', { class: 'pal-group', role: 'presentation' }, group));
+    }
+    rows.push(
+      el(
+        'li',
+        { class: 'pal-item', role: 'option', id: `pal-opt-${i}`, 'data-i': String(i), 'aria-selected': String(i === pal.active) },
+        el('span', {}, it.label),
+        it.hint && el('span', { class: 'hint' }, it.hint),
+      ),
+    );
+  });
+  if (pal.shown.length === 0) rows.push(el('li', { class: 'pal-empty', role: 'presentation' }, 'No matches'));
+  list.replaceChildren(...rows);
+  if (pal.shown.length) input.setAttribute('aria-activedescendant', `pal-opt-${pal.active}`);
+  else input.removeAttribute('aria-activedescendant');
+}
+
+function setActive(i, scroll = true) {
+  if (pal.shown.length === 0) return;
+  pal.active = (i + pal.shown.length) % pal.shown.length;
+  for (const li of document.querySelectorAll('#pal-list .pal-item')) {
+    li.setAttribute('aria-selected', String(Number(li.dataset.i) === pal.active));
+  }
+  if (scroll) document.getElementById(`pal-opt-${pal.active}`)?.scrollIntoView({ block: 'nearest' });
+  document.getElementById('pal-input').setAttribute('aria-activedescendant', `pal-opt-${pal.active}`);
+}
+
+function openPalette() {
+  const dialog = document.getElementById('palette');
+  if (!dialog || dialog.open) return;
+  const input = document.getElementById('pal-input');
+  input.value = '';
+  pal.active = 0;
+  renderPalette();
+  dialog.showModal();
+  input.focus();
+}
+
+function closePalette() {
+  const dialog = document.getElementById('palette');
+  if (dialog?.open) dialog.close();
+}
+
+function runPaletteItem(i = pal.active) {
+  const item = pal.shown[i];
+  if (!item) return;
+  closePalette();
+  item.run();
+}
+
+function initPalette() {
+  const dialog = document.getElementById('palette');
+  const btn = document.getElementById('palette-open');
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    btn?.remove();
+    return;
+  }
+  pal.items.unshift(...basePaletteItems());
+
+  if (/Mac|iPhone|iPad/.test(navigator.userAgentData?.platform ?? navigator.platform ?? '')) {
+    for (const k of document.querySelectorAll('.mod-key')) k.textContent = '⌘';
+  }
+
+  const input = document.getElementById('pal-input');
+  const list = document.getElementById('pal-list');
+  btn?.addEventListener('click', openPalette);
+  input.addEventListener('input', () => {
+    pal.active = 0;
+    renderPalette();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive(pal.active + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive(pal.active - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      runPaletteItem();
+    }
+  });
+  list.addEventListener('mousemove', (e) => {
+    const li = e.target.closest('.pal-item');
+    if (li && Number(li.dataset.i) !== pal.active) setActive(Number(li.dataset.i), false);
+  });
+  list.addEventListener('click', (e) => {
+    const li = e.target.closest('.pal-item');
+    if (li) runPaletteItem(Number(li.dataset.i));
+  });
+  // Clicks on the backdrop land on the dialog itself.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) closePalette();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) closePalette();
+      else openPalette();
+    } else if (e.key === '/' && !dialog.open && !e.target.closest?.('input, textarea, select, [contenteditable]')) {
+      e.preventDefault();
+      openPalette();
+    }
+  });
+}
+
 initTheme();
 initNav();
 initReveal();
+initPalette();
 
 main().catch((err) => {
   console.error(err);
