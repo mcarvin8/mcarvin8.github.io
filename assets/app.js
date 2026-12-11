@@ -72,7 +72,13 @@ function card({ href, name, line, chips = [], facts = [], badge, trend }) {
     line && el('p', {}, line),
     chips.length > 0 && el('div', { class: 'chips' }, chips.map((c) => el('span', { class: 'chip' }, c))),
     facts.length > 0 && el('div', { class: 'facts' }, facts.map((f) => el('span', {}, f))),
-    spark && el('div', { class: 'trend', title: 'Weekly downloads, last 12 weeks' }, spark, el('span', {}, '12 wk')),
+    spark &&
+      el(
+        'div',
+        { class: 'trend', title: `Weekly downloads, last ${trend.length} weeks` },
+        spark,
+        el('span', {}, `${fmt(trend.at(-1) ?? 0)}/wk`),
+      ),
   );
 }
 
