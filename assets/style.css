@@ -56,6 +56,15 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 h1, h2, h3 { font-family: var(--sans); letter-spacing: -.02em; line-height: 1.15; }
+code {
+  font: .86em var(--mono);
+  padding: .1em .4em;
+  border-radius: 5px;
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text);
+  white-space: nowrap;
+}
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
 .muted { color: var(--muted); }
 .grad {

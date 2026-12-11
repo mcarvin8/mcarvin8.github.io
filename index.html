@@ -124,22 +124,24 @@
 
         <article class="case featured-case">
           <p class="tag">SRC · 2026–present · internal tooling</p>
-          <h3>A TypeScript Salesforce pipeline plugin that runs on any CI</h3>
-          <div class="pipe" role="img" aria-label="Bitbucket with Bamboo, and GitLab CI, both call the same TypeScript pipeline plugin, which validates, deploys with tests, comments on pull requests and publishes Experience Cloud sites">
-            <div class="pipe-col" aria-hidden="true"><span>Bitbucket + Bamboo</span><span>GitLab CI</span></div>
+          <h3>One Salesforce CLI plugin for GitLab, GitHub and Bamboo</h3>
+          <div class="pipe" role="img" aria-label="Bitbucket with Bamboo, GitLab CI and GitHub Actions all call the same sf pipeline TypeScript plugin, which validates, quick deploys, updates the merge request note and publishes Experience Cloud sites">
+            <div class="pipe-col" aria-hidden="true"><span>Bitbucket + Bamboo</span><span>GitLab CI</span><span>GitHub Actions</span></div>
             <div class="pipe-arrow" aria-hidden="true"></div>
-            <div class="pipe-core" aria-hidden="true">Pipeline plugin<small>TypeScript</small></div>
+            <div class="pipe-core" aria-hidden="true">sf pipeline<small>TypeScript</small></div>
             <div class="pipe-arrow" aria-hidden="true"></div>
-            <div class="pipe-col" aria-hidden="true"><span>validate</span><span>deploy + tests</span><span>PR comment</span><span>publish sites</span></div>
+            <div class="pipe-col" aria-hidden="true"><span>validate</span><span>quick deploy</span><span>MR note</span><span>publish sites</span></div>
           </div>
-          <p>Instead of writing the deployment logic once per CI server, I built it once as a TypeScript plugin. Bamboo builds and GitLab jobs call the same commands, so both servers behaved the same through the migration.</p>
+          <p>Accredited environments need a small, auditable dependency footprint, so I wrote the deployment logic once, as a lightweight Salesforce CLI plugin. Bamboo builds and GitLab jobs call the same <code>sf pipeline</code> commands, so both servers behaved the same through the migration.</p>
           <ul class="features">
-            <li><strong>Validations</strong> on every pull request, before anything reaches an org.</li>
-            <li><strong>Smart deployments</strong> that run the Apex tests each deployment needs.</li>
-            <li><strong>PR comments</strong> with validation and deployment results, posted automatically.</li>
-            <li><strong>Experience Cloud publishing</strong>: community sites republish automatically based on what was deployed.</li>
+            <li><strong>Validate, then quick deploy.</strong> Every merge request gets a check-only deploy. After merge, the plugin quick deploys that validation, so tests don't run twice. It falls back to a full deploy when the merged code differs from what was validated.</li>
+            <li><strong>Tests sized to the change.</strong> No Apex in the change means no test run. With Apex, it runs only the mapped test classes or the tests listed in <code>@tests</code> annotations.</li>
+            <li><strong>One living PR comment per org.</strong> Component errors, test failures, coverage and fix tips go in one comment, which deployment status later updates.</li>
+            <li><strong>Flow visual diffs.</strong> Each changed Flow is drawn as a Mermaid diagram in the GitLab merge request note, with added, changed and removed elements highlighted.</li>
+            <li><strong>Declarative pre/post steps.</strong> Data loads and permission set assignments run only when their metadata, files or labels are in the change.</li>
+            <li><strong>Built for locked-down orgs.</strong> Guardrails against overwriting metadata, a retry on lock errors, CI sessions ended after each job, and a tarball whose SHA256 is identical on Windows and Linux.</li>
           </ul>
-          <p class="stack">TypeScript · Salesforce CLI · Bitbucket · Bamboo · GitLab CI</p>
+          <p class="stack">TypeScript · Salesforce CLI · sfdx-git-delta · GitLab CI · Bamboo · GitHub Actions</p>
         </article>
       </div>
     </section>
@@ -196,7 +198,7 @@
           <li>
             <p class="meta">May 2026 – Present · Remote</p>
             <h3>Software Engineer · Scientific Research Corporation</h3>
-            <p>Salesforce CI/CD for U.S. government orgs (AFRISS, JTNC). Moved JTNC from change sets to source-driven pipelines and built the TypeScript plugin that runs them on both Bitbucket/Bamboo and GitLab.</p>
+            <p>Salesforce CI/CD for U.S. government orgs (AFRISS, JTNC). Moved JTNC from change sets to source-driven pipelines and wrote <code>sf pipeline</code>, a TypeScript CLI plugin that validates, quick deploys and reports to pull requests on Bamboo, GitLab and GitHub.</p>
           </li>
           <li>
             <p class="meta">Nov 2022 – May 2026 · Remote</p>
