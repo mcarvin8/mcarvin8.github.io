@@ -141,7 +141,6 @@ function renderStats(state) {
   setText('hl-downloads', fmt(monthly));
   setText('hl-packages', String(packages));
   setText('hl-prs', fmt(prs));
-  setText('hl-stars', fmt(state.github?.stars ?? 0));
 
   const top = [...(state.npm ?? []), ...(state.crates ?? [])].sort((a, b) => (b.month ?? 0) - (a.month ?? 0))[0];
   if (top) {
@@ -157,6 +156,7 @@ function renderStats(state) {
   const reach = sum((state.oss ?? []).map((o) => o.npm ?? {}));
   if (reach) {
     setText('reach-n', fmt(reach));
+    setText('hl-reach', fmt(reach));
     const p = document.getElementById('reach');
     if (p) p.hidden = false;
   }
@@ -277,7 +277,7 @@ function initNav() {
   document.getElementById('top') && spy.observe(document.getElementById('top'));
 }
 
-const REVEAL = '.hero-copy > *, .term, .headline > div, .eyebrow, .sec-h, .lede, .case, .grid, .timeline li, .skills, .creds, .contact .cta';
+const REVEAL = '.hero-copy > *, .term, .headline > div, .eyebrow, .sec-h, .lede, .case, .grid, .skills, .creds, .contact .cta';
 
 function initReveal() {
   if (!('IntersectionObserver' in window)) return;
