@@ -310,6 +310,15 @@ function initReveal() {
   }
 }
 
+// ---- Email link ----
+// The address is assembled only on click, so it never appears whole in the HTML or this file.
+function initEmail() {
+  document.getElementById('email-link')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    location.href = `mailto:${['matthewjcarvin', 'gmail.com'].join('@')}`;
+  });
+}
+
 // ---- Command palette (Ctrl/Cmd+K or /) ----
 const pal = { items: [], shown: [], active: 0 };
 const openUrl = (href) => window.open(href, '_blank', 'noopener');
@@ -336,8 +345,8 @@ function basePaletteItems() {
   const links = [...document.querySelectorAll('#contact .cta a')].map((a) => ({
     group: 'Links',
     label: a.textContent.replace('↗', '').trim(),
-    hint: new URL(a.href).host,
-    run: () => openUrl(a.href),
+    hint: a.id === 'email-link' ? 'email' : new URL(a.href).host,
+    run: () => (a.id === 'email-link' ? a.click() : openUrl(a.href)),
   }));
   return [...sections, ...actions, ...links];
 }
@@ -475,6 +484,7 @@ initTheme();
 initNav();
 initReveal();
 initPalette();
+initEmail();
 
 // On failure the static cards in index.html stay in place.
 main().catch((err) => console.error(err));
