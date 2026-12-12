@@ -476,9 +476,5 @@ initNav();
 initReveal();
 initPalette();
 
-main().catch((err) => {
-  console.error(err);
-  document.getElementById('featured').replaceChildren(
-    el('p', { class: 'muted' }, 'Could not load project data. See ', el('a', { href: GH }, 'my GitHub'), '.'),
-  );
-});
+// On failure the static cards in index.html stay in place.
+main().catch((err) => console.error(err));

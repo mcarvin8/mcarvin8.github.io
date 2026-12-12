@@ -230,6 +230,8 @@ kbd {
 }
 .role { font: 500 clamp(1.02rem, 1.6vw, 1.2rem) var(--body); margin: 20px 0 0; }
 .tagline { color: var(--muted); max-width: 58ch; margin: 14px 0 0; font-size: clamp(1rem, 1.4vw, 1.08rem); }
+.open-to { margin: 16px 0 0; font: .86rem var(--mono); color: var(--muted); }
+.open-to span { color: var(--accent-2); margin-right: 4px; }
 
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .btn {
