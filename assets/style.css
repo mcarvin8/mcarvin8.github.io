@@ -475,6 +475,14 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 }
 .creds strong { color: var(--text); font-weight: 600; }
 
+ul.hero-creds { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.hero-creds li {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px; border-radius: 999px; font: 500 .8rem var(--body); color: var(--text);
+  background: color-mix(in srgb, var(--card) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.hero-creds li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); }
+
 /* ---- Contact ---- */
 .contact .sec-h { font-size: clamp(2.2rem, 6vw, 4.2rem); max-width: 16ch; margin-bottom: 40px; }
 .contact .lede { margin-bottom: 0; }
