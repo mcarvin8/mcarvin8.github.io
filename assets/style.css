@@ -433,12 +433,20 @@ h3 { font-size: 1.1rem; font-weight: 600; margin: 48px 0 16px; }
   box-shadow: inset 0 0 0 1px var(--line);
   transition: transform .25s var(--ease), box-shadow .25s;
 }
-a.card:hover {
+a.card:hover, .card.linked:hover {
   text-decoration: none; transform: translateY(-3px);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, var(--line)),
               0 20px 40px -24px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 .card .name { font: 600 .95rem var(--mono); color: var(--accent); word-break: break-word; }
+/* Cards with extra links: the name link covers the card, the extra links sit above it. */
+.card.linked { position: relative; }
+.card .stretch, .card .stretch:hover { text-decoration: none; }
+.card .stretch::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.card .stretch:focus-visible { outline: none; }
+.card .stretch:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 14px; font: .74rem var(--mono); }
+.card-links a { color: var(--accent-2); }
 .badge {
   align-self: flex-start; padding: 2px 8px; border-radius: 999px;
   font: .62rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2);

@@ -61,14 +61,18 @@ function weeklyFor(entry, state) {
   return Array.from({ length: len }, (_, i) => series.reduce((a, s) => a + (s[i] ?? 0), 0));
 }
 
-function card({ href, name, line, chips = [], facts = [], badge, trend }) {
+// A card is one link. A card with extra links (docs, benchmarks) can't nest them inside that link, so it is a
+// div whose name link stretches over the whole card, with the extra links raised above it.
+function card({ href, name, line, chips = [], facts = [], badge, trend, links = [] }) {
   const spark = trend && sparkline(trend);
+  // Allow a line break after the owner in "owner/repo" names.
+  const label = name.split('/').flatMap((part, i) => (i ? ['/', el('wbr'), part] : [part]));
+  const hasLinks = links.length > 0;
   return el(
-    'a',
-    { class: 'card', href },
+    hasLinks ? 'div' : 'a',
+    hasLinks ? { class: 'card linked' } : { class: 'card', href },
     badge && el('span', { class: 'badge' }, badge),
-    // Allow a line break after the owner in "owner/repo" names.
-    el('span', { class: 'name' }, name.split('/').flatMap((part, i) => (i ? ['/', el('wbr'), part] : [part]))),
+    hasLinks ? el('a', { class: 'name stretch', href }, label) : el('span', { class: 'name' }, label),
     line && el('p', {}, line),
     chips.length > 0 && el('div', { class: 'chips' }, chips.map((c) => el('span', { class: 'chip' }, c))),
     facts.length > 0 && el('div', { class: 'facts' }, facts.map((f) => el('span', {}, f))),
@@ -79,6 +83,8 @@ function card({ href, name, line, chips = [], facts = [], badge, trend }) {
         spark,
         el('span', {}, `${fmt(trend.at(-1) ?? 0)}/wk`),
       ),
+    hasLinks &&
+      el('div', { class: 'card-links' }, links.map((l) => el('a', { href: l.url }, `${l.label} ↗`))),
   );
 }
 
@@ -185,6 +191,7 @@ async function main() {
         chips: (p.chips ?? []).map(([label]) => label),
         facts: facts(p, state),
         trend: weeklyFor(p, state),
+        links: p.links,
       }),
     ),
   );
@@ -198,6 +205,7 @@ async function main() {
         chips: meta[p.repo]?.language ? [meta[p.repo].language] : [],
         facts: facts(p, state),
         trend: weeklyFor(p, state),
+        links: p.links,
       }),
     ),
   );
@@ -229,6 +237,17 @@ async function main() {
       keywords: `${p.line ?? ''} ${meta[p.repo]?.description ?? ''}`,
       run: () => openUrl(`${GH}/${p.repo}`),
     })),
+  );
+  addPaletteItems(
+    [...profile.featured, ...profile.more].flatMap((p) =>
+      (p.links ?? []).map((l) => ({
+        group: 'Projects',
+        label: `${p.repo} · ${l.label}`,
+        hint: new URL(l.url).host,
+        keywords: `${p.repo} ${l.label}`,
+        run: () => openUrl(l.url),
+      })),
+    ),
   );
 
   const when = state.fetched?.github;
