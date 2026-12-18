@@ -61,6 +61,9 @@ function weeklyFor(entry, state) {
   return Array.from({ length: len }, (_, i) => series.reduce((a, s) => a + (s[i] ?? 0), 0));
 }
 
+// A project's docs site, from profile.json's `docs` (or the older `links` list), as the card's extra links.
+const docsLinks = (p) => (p.docs ? [{ label: 'Docs', url: p.docs }] : (p.links ?? []));
+
 // A card is one link. A card with extra links (docs, benchmarks) can't nest them inside that link, so it is a
 // div whose name link stretches over the whole card, with the extra links raised above it.
 function card({ href, name, line, chips = [], facts = [], badge, trend, links = [] }) {
@@ -191,7 +194,7 @@ async function main() {
         chips: (p.chips ?? []).map(([label]) => label),
         facts: facts(p, state),
         trend: weeklyFor(p, state),
-        links: p.links,
+        links: docsLinks(p),
       }),
     ),
   );
@@ -205,7 +208,7 @@ async function main() {
         chips: meta[p.repo]?.language ? [meta[p.repo].language] : [],
         facts: facts(p, state),
         trend: weeklyFor(p, state),
-        links: p.links,
+        links: docsLinks(p),
       }),
     ),
   );
@@ -240,7 +243,7 @@ async function main() {
   );
   addPaletteItems(
     [...profile.featured, ...profile.more].flatMap((p) =>
-      (p.links ?? []).map((l) => ({
+      docsLinks(p).map((l) => ({
         group: 'Projects',
         label: `${p.repo} · ${l.label}`,
         hint: new URL(l.url).host,
