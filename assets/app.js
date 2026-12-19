@@ -341,6 +341,17 @@ function initEmail() {
   });
 }
 
+// ---- Docs menu: close on outside click or Escape ----
+{
+  const menu = document.getElementById('docs-menu');
+  if (menu) {
+    document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+  }
+}
+
 // ---- Command palette (Ctrl/Cmd+K or /) ----
 const pal = { items: [], shown: [], active: 0 };
 const openUrl = (href) => window.open(href, '_blank', 'noopener');
